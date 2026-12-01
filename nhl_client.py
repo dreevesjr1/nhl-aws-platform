@@ -1,0 +1,14 @@
+import requests
+
+BASE_URL = "https://api-web.nhle.com/v1"
+
+class NHLClient:
+    def __init__(self, base_url=BASE_URL, timeout=15.0, session=None):
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self._session = session or requests.Session()
+
+    def _get(self, path):
+        url = f"{self.base_url}{path}"
+        resp = self._session.get(url, timeout=self.timeout)
+        return resp.json()
