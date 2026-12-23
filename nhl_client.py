@@ -22,7 +22,17 @@ class NHLClient:
                 return entry.get("games", [])
         return []
 
-    
+    def get_boxscore(self, game_id):
+        return self._get(f"/gamecenter/{game_id}/boxscore")
+
+    def iter_boxscores(self, game_ids):
+        for game_id in game_ids:
+            print(f"fetching {game_id}")
+            box = self.get_boxscore(game_id)
+            yield game_id, box
+
+    def get_boxscores(self, game_ids):
+        return dict(self.iter_boxscores(game_ids))
 
 def _date_str(day):
     if isinstance(day, date):

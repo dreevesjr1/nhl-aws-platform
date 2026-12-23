@@ -52,7 +52,7 @@ def test_iter_boxscores_is_lazy():
     assert len(session.calls) == 1
 
 def test_get_boxscores_returns_dict_keyed_by_game_id():
-    session = FakeSession([FakeResponse(200, {"id":1}), FakeResponse(200), {"id":2}])
+    session = FakeSession([FakeResponse(200, {"id":1}), FakeResponse(200, {"id":2})])
     client = NHLClient(session=session)
     boxes = client.get_boxscores([1,2])
-    assert boxes == {1:{"id":1}, 2:{"id":2}}
+    assert boxes == {1: {"id":1}, 2: {"id":2}}
