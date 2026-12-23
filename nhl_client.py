@@ -1,4 +1,5 @@
 import requests
+from datetime import date
 
 BASE_URL = "https://api-web.nhle.com/v1"
 
@@ -12,3 +13,16 @@ class NHLClient:
         url = f"{self.base_url}{path}"
         resp = self._session.get(url, timeout=self.timeout)
         return resp.json()
+
+    def get_schedule(self, day):
+        day_str = _date_str(day)
+        data = self._get(f"/schedule/{day_str}")
+        for entry in data.get("gameWeek", []):
+            if entry.get("date") == day_str:
+                return entry.get("games", [])
+        return []
+
+def _date_str(day):
+    if isinstance(day, date):
+        return day.isoformat()
+    return str(day)
