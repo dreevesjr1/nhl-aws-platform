@@ -22,6 +22,8 @@ class NHLClient:
                 return entry.get("games", [])
         return []
 
+    
+
 def _date_str(day):
     if isinstance(day, date):
         return day.isoformat()
