@@ -3,6 +3,12 @@ from datetime import date
 
 BASE_URL = "https://api-web.nhle.com/v1"
 
+class NHLAPIError(Exception):
+    def __init__(self, message, status=None, url=None):
+        super().__init__(message)
+        self.status = status
+        self.url = url
+
 class NHLClient:
     def __init__(self, base_url=BASE_URL, timeout=15.0, session=None):
         self.base_url = base_url.rstrip("/")
@@ -11,8 +17,18 @@ class NHLClient:
 
     def _get(self, path):
         url = f"{self.base_url}{path}"
-        resp = self._session.get(url, timeout=self.timeout)
-        return resp.json()
+        try:
+            resp = self._session.get(url, timeout=self.timeout)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            raise NHLAPIError(f"Could not reach {url}: {exc}", url=url) from exc
+
+        if not resp.ok:
+            raise NHLAPIError(f"HTTP {resp.status_code} for {url}", resp.status_code, url)
+
+        try:
+            return resp.json()
+        except ValueError as exc:
+            raise NHLAPIError(f"Invalid JSON from {url}", resp.status_code, url) from exc
 
     def get_schedule(self, day):
         day_str = _date_str(day)
@@ -25,14 +41,19 @@ class NHLClient:
     def get_boxscore(self, game_id):
         return self._get(f"/gamecenter/{game_id}/boxscore")
 
-    def iter_boxscores(self, game_ids):
+    def iter_boxscores(self, game_ids, skip_errors=False):
         for game_id in game_ids:
-            print(f"fetching {game_id}")
-            box = self.get_boxscore(game_id)
+            try:
+                box = self.get_boxscore(game_id)
+            except NHLAPIError as exc:
+                if not skip_errors:
+                    raise
+                print(f"Skipping game {game_id}: {exc}")
+                continue
             yield game_id, box
 
-    def get_boxscores(self, game_ids):
-        return dict(self.iter_boxscores(game_ids))
+    def get_boxscores(self, game_ids, skip_errors =False):
+        return dict(self.iter_boxscores(game_ids, skip_errors=skip_errors))
 
     def get_standings(self, day=None):
         if day is None:
