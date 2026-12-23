@@ -34,6 +34,14 @@ class NHLClient:
     def get_boxscores(self, game_ids):
         return dict(self.iter_boxscores(game_ids))
 
+    def get_standings(self, day=None):
+        if day is None:
+            path = "/standings/now"
+        else:
+            path = f"/standings/{_date_str(day)}"
+        data = self._get(path)
+        return data.get("standings",[])
+
 def _date_str(day):
     if isinstance(day, date):
         return day.isoformat()
