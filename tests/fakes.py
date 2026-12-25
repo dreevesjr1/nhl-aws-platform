@@ -23,3 +23,18 @@ class FakeSession:
         if isinstance(response, Exception):
             raise response
         return response
+
+class FakeClock:
+    def __init__(self, start=100.0):
+        self.now = start
+        self.sleeps = []
+
+    def time(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def advance(self, seconds):
+        self.now += seconds

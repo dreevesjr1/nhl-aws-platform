@@ -1,5 +1,5 @@
 from nhl_client import NHLClient
-from fake_server import FakeResponse, FakeSession
+from fakes import FakeResponse, FakeSession
 
 def test_get_builds_full_url():
     session = FakeSession([FakeResponse(200, {"Hello": "world"})])

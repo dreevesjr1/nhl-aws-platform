@@ -2,7 +2,7 @@ import pytest
 import requests
 
 from nhl_client import NHLAPIError, NHLClient
-from fake_server import FakeResponse, FakeSession
+from fakes import FakeResponse, FakeSession
 
 def make_client(responses):
     session = FakeSession(responses)

@@ -3,7 +3,7 @@ import types
 from requests import session
 
 from nhl_client import NHLClient
-from tests.fake_server import FakeResponse, FakeSession
+from tests.fakes import FakeResponse, FakeSession
 
 def test_boxscore_requests_correct_url():
     session = FakeSession([FakeResponse(200,{"id": 2026020400})])

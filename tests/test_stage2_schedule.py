@@ -3,7 +3,7 @@ from datetime import date
 from requests import session
 
 from nhl_client import NHLClient
-from tests.fake_server import FakeResponse, FakeSession
+from tests.fakes import FakeResponse, FakeSession
 
 FAKE_WEEK = {
     "gameWeek": [
