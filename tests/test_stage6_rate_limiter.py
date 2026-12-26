@@ -57,5 +57,5 @@ def test_custom_interval():
 
     limiter.wait()
     limiter.wait()
-    
+
     assert clock.sleeps == [0.5]

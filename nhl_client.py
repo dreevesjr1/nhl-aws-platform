@@ -1,4 +1,6 @@
 import requests
+
+from rate_limiter import RateLimiter
 from datetime import date
 
 BASE_URL = "https://api-web.nhle.com/v1"
@@ -10,13 +12,15 @@ class NHLAPIError(Exception):
         self.url = url
 
 class NHLClient:
-    def __init__(self, base_url=BASE_URL, timeout=15.0, session=None):
+    def __init__(self, base_url=BASE_URL, timeout=15.0, session=None, rate_limiter=None):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._session = session or requests.Session()
+        self._limiter = rate_limiter or RateLimiter()
 
     def _get(self, path):
         url = f"{self.base_url}{path}"
+        self._limiter.wait()
         try:
             resp = self._session.get(url, timeout=self.timeout)
         except (requests.ConnectionError, requests.Timeout) as exc:
