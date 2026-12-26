@@ -6,7 +6,7 @@ from fakes import FakeResponse, FakeSession
 
 def make_client(responses):
     session = FakeSession(responses)
-    return NHLClient(session=session), session
+    return NHLClient(session=session, max_retries=0), session
 
 def test_404_raises_nhl_api_error():
     client, session = make_client([FakeResponse(404)])

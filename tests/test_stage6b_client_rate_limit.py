@@ -10,7 +10,7 @@ def make_client(responses):
     clock = FakeClock()
     limiter = RateLimiter(clock=clock.time, sleep=clock.sleep)
     session = FakeSession(responses)
-    client = NHLClient(session=session, rate_limiter=limiter)
+    client = NHLClient(session=session, rate_limiter=limiter, max_retries=0)
     return client, session, clock
 
 def test_client_waits_between_requests():
