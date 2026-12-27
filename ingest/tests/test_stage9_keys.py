@@ -14,6 +14,8 @@ def test_bad_game_id_is_rejected():
     with pytest.raises(ValueError):
         season_for(12345)
 
+#     start here, three tests pass
+
 def test_boxscore_key_layout():
     key = boxscore_key(2025020001, "2025-10-07")
 

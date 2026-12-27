@@ -2,7 +2,11 @@ import json
 from datetime import date
 
 def season_for(game_id):
-    raise NotImplementedError
+    season_first_half = int(str(game_id)[0:4])
+    season_second_half = int(season_first_half) + 1
+    season_second_half = str(season_second_half)
+    season = str(season_first_half) + str(season_second_half)
+    return season
 
 def date_prefix(season, day):
     raise NotImplementedError
