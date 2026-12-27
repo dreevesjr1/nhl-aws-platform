@@ -4,7 +4,7 @@ import random
 import requests
 import time
 
-from ingest.rate_limiter import RateLimiter
+from rate_limiter import RateLimiter
 from datetime import date
 
 BASE_URL = "https://api-web.nhle.com/v1"
@@ -20,7 +20,7 @@ class NHLAPIError(Exception):
 
 class NHLClient:
     def __init__(self, base_url=BASE_URL, timeout=15.0, session=None, rate_limiter=None,
-                 max_retries=5, backoff_base=1.0, backoff_max=60.0, sleep=None):
+                 max_retries=5, backoff_base=1.0, backoff_max=60.0, sleep=None, jitter=None):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._session = session or requests.Session()
@@ -29,6 +29,7 @@ class NHLClient:
         self.backoff_base = backoff_base
         self.backoff_max = backoff_max
         self._sleep = sleep or time.sleep
+        self._jitter = jitter or (lambda: random.uniform(0.5,1.0))
 
     def _get_once(self, url):
         self._limiter.wait()
@@ -64,7 +65,7 @@ class NHLClient:
 
     def _backoff(self, attempt):
         delay = min(self.backoff_max, self.backoff_base * 2 ** attempt)
-        return delay * random.uniform(0.5,1.0)
+        return delay * self._jitter()
 
     def get_schedule(self, day):
         day_str = _date_str(day)

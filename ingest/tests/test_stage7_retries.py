@@ -2,14 +2,14 @@ import pytest
 import requests
 
 from nhl_client import NHLClient, NHLAPIError
-from rate_limiter import RateLimiter
+from ingest.rate_limiter import  RateLimiter
 from fakes import FakeResponse, FakeSession, FakeClock
 
 def make_client(responses, **settings):
     clock = FakeClock()
     limiter = RateLimiter(clock=clock.time, sleep= clock.sleep)
     session = FakeSession(responses)
-    client = NHLClient(session=session, rate_limiter=limiter, sleep=clock.sleep, **settings)
+    client = NHLClient(session=session, rate_limiter=limiter, sleep=clock.sleep, jitter=lambda: 1.0, **settings)
     return client, session, clock
 
 def test_recovers_after_one_failure():
