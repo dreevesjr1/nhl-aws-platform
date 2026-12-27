@@ -1,11 +1,10 @@
 import logging
+import random
 
 import requests
 import time
 
-from pygments.lexers.templates import Angular2HtmlLexer
-
-from rate_limiter import RateLimiter
+from ingest.rate_limiter import RateLimiter
 from datetime import date
 
 BASE_URL = "https://api-web.nhle.com/v1"
@@ -21,7 +20,7 @@ class NHLAPIError(Exception):
 
 class NHLClient:
     def __init__(self, base_url=BASE_URL, timeout=15.0, session=None, rate_limiter=None,
-                 max_retries =5, backoff_base=1.0, backoff_max=60.0, sleep=None):
+                 max_retries=5, backoff_base=1.0, backoff_max=60.0, sleep=None):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._session = session or requests.Session()
@@ -64,7 +63,8 @@ class NHLClient:
                 attempt += 1
 
     def _backoff(self, attempt):
-        return min(self.backoff_max, self.backoff_base * 2 ** attempt)
+        delay = min(self.backoff_max, self.backoff_base * 2 ** attempt)
+        return delay * random.uniform(0.5,1.0)
 
     def get_schedule(self, day):
         day_str = _date_str(day)
@@ -88,7 +88,7 @@ class NHLClient:
                 continue
             yield game_id, box
 
-    def get_boxscores(self, game_ids, skip_errors =False):
+    def get_boxscores(self, game_ids, skip_errors=False):
         return dict(self.iter_boxscores(game_ids, skip_errors=skip_errors))
 
     def get_standings(self, day=None):
@@ -125,7 +125,7 @@ if __name__ == "__main__":
         finished = [g["id"] for g in games if g.get("gameState") in ("OFF", "FINAL")]
         for game_id, box in nhl.iter_boxscores(finished, skip_errors=True):
             away, home = box.get("awayTeam", {}), box.get("homeTeam", {})
-            print(f" {game_id}: {away.get('abbrev')} {away.get('score')} @"
+            print(f" {game_id}: {away.get('abbrev')} {away.get('score')} @ "
                   f"{home.get('abbrev')} {home.get('score')}")
         standings = nhl.get_standings(day)
         print(f"{len(standings)} teams in the standings")
