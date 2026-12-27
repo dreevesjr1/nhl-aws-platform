@@ -16,6 +16,7 @@ class FakeSession:
     def __init__(self, responses):
         self.responses = list(responses)
         self.calls = []
+        self.closed =False
 
     def get(self, url, timeout=None):
         self.calls.append({"url": url, "timeout": timeout})
@@ -23,6 +24,9 @@ class FakeSession:
         if isinstance(response, Exception):
             raise response
         return response
+
+    def close(self):
+        self.closed = True
 
 class FakeClock:
     def __init__(self, start=100.0):

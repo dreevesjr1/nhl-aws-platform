@@ -1,11 +1,16 @@
+import logging
+
 import requests
 import time
+
+from pygments.lexers.templates import Angular2HtmlLexer
 
 from rate_limiter import RateLimiter
 from datetime import date
 
 BASE_URL = "https://api-web.nhle.com/v1"
 RETRYABLE_STATUS = {429,500,502,503,504}
+log = logging.getLogger(__name__)
 
 class NHLAPIError(Exception):
     def __init__(self, message, status=None, url=None, retryable=False):
@@ -54,7 +59,7 @@ class NHLClient:
                 if not exc.retryable or attempt >= self.max_retries:
                     raise
                 delay = self._backoff(attempt)
-                print(f"{exc}; retry {attempt+1}/{self.max_retries} in {delay:.1f}s")
+                log.warning("%s; retry %d/%d in %.1fs", exc, attempt + 1, self.max_retries, delay)
                 self._sleep(delay)
                 attempt += 1
 
@@ -79,7 +84,7 @@ class NHLClient:
             except NHLAPIError as exc:
                 if not skip_errors:
                     raise
-                print(f"Skipping game {game_id}: {exc}")
+                log.error("Skipping game %s; %s", game_id, exc)
                 continue
             yield game_id, box
 
@@ -94,7 +99,33 @@ class NHLClient:
         data = self._get(path)
         return data.get("standings",[])
 
+    def close(self):
+        self._session.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+
 def _date_str(day):
     if isinstance(day, date):
         return day.isoformat()
     return str(day)
+
+if __name__ == "__main__":
+    import sys
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    day = sys.argv[1] if len(sys.argv) > 1 else date.today().isoformat()
+
+    with NHLClient() as nhl:
+        games = nhl.get_schedule(day)
+        print(f"{len(games)} games on {day}")
+        finished = [g["id"] for g in games if g.get("gameState") in ("OFF", "FINAL")]
+        for game_id, box in nhl.iter_boxscores(finished, skip_errors=True):
+            away, home = box.get("awayTeam", {}), box.get("homeTeam", {})
+            print(f" {game_id}: {away.get('abbrev')} {away.get('score')} @"
+                  f"{home.get('abbrev')} {home.get('score')}")
+        standings = nhl.get_standings(day)
+        print(f"{len(standings)} teams in the standings")
