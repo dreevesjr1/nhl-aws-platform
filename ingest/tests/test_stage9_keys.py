@@ -22,7 +22,7 @@ def test_boxscore_key_layout():
     assert key == "raw/boxscore/season=20252026/date=2025-10-07/game_2025020001.json"
 
 def test_boxscore_key_accepts_a_date_object():
-    key = boxscore_key("20252026", date(2025, 10, 7))
+    key = boxscore_key(2025020001, date(2025, 10, 7))
 
     assert key == "raw/boxscore/season=20252026/date=2025-10-07/game_2025020001.json"
 
